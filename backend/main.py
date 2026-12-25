@@ -115,7 +115,7 @@ def recognize_video(file: UploadFile = File(...), skip: int = Form(3)):
             if not ok:
                 break
             if count % skip == 0:
-                faces = smooth(faces, recognize(img))
+                faces = hold_names(faces, smooth(faces, recognize(img)))
             frames.append({"time": count / fps, "faces": faces})   # skipped frames reuse the last result
             count += 1
         cap.release()
