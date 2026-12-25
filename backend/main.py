@@ -65,6 +65,26 @@ def smooth(old, new):
                 break
     return new
 
+def stabilise(old, new):
+    # webcam: show a name only if it appears in 4 of the last 5 results
+    for face in new:
+        x, y = face["box"][:2]
+        prev = next((p for p in old if abs(p["box"][0] - x) < 60 and abs(p["box"][1] - y) < 60), None)
+        face["votes"] = (prev["votes"] if prev else [])[-4:] + [face["name"]]
+        name = max(set(face["votes"]), key=face["votes"].count)
+        face["name"] = name if face["votes"].count(name) >= 4 else "Unknown"
+    return new
+
+def hold_names(old, new, keep=25):
+    # video: follow a moving face and keep its recognised name for a short time
+    for face in new:
+        x, y, w, h = face["box"]
+        prev = next((p for p in old
+                     if abs(p["box"][0] - x) < w and abs(p["box"][1] - y) < h), None)
+        face["missed"] = 0
+        if face["name"] == "Unknown" and prev and prev["name"] != "Unknown" and prev["missed"] < keep:
+            face["name"], face["missed"] = prev["name"], prev["missed"] + 1
+    return new
 
 def read_image(data):
     img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
@@ -115,7 +135,7 @@ async def webcam(ws: WebSocket, skip: int = 3):
             if count % skip == 0:
                 start = time.time()
                 img = read_image(data)
-                faces = smooth(faces, await run_in_threadpool(recognize, img))
+                faces = stabilise(faces, await run_in_threadpool(recognize, img))
                 latency = round((time.time() - start) * 1000)
             count += 1
             await ws.send_json({"faces": faces, "latency_ms": latency})
