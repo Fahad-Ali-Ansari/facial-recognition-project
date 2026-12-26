@@ -19,6 +19,8 @@ requirements.txt
 
 ## Install (Windows, Command Prompt)
 
+Requirements: Python 3.14 and Git.
+
 ```
 python -m venv venv
 venv\Scripts\activate
