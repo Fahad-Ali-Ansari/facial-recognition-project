@@ -135,7 +135,7 @@ async def webcam(ws: WebSocket, skip: int = 3):
             if count % skip == 0:
                 start = time.time()
                 img = read_image(data)
-                faces = stabilise(faces, await run_in_threadpool(recognize, img))
+                faces = hold_names(faces, stabilise(faces, await run_in_threadpool(recognize, img)), keep=8)
                 latency = round((time.time() - start) * 1000)
             count += 1
             await ws.send_json({"faces": faces, "latency_ms": latency})
