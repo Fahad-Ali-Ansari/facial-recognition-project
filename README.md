@@ -60,7 +60,7 @@ Open http://127.0.0.1:8000. An internet connection is needed to load Bootstrap, 
 - **Network:** own CNN with 4 residual blocks, 128-dimensional normalised embedding.
 - **Training:** own triplet loss, margin 0.2, Adam (lr 0.001), 30 epochs, semi-hard mining.
 - **Identification:** nearest neighbour; faces beyond the threshold are "Unknown".
-- **Stabilising:** the webcam needs a name in 4 of the last 5 results; video holds a recognised name briefly while the face moves.
+- **Guided enrolment:** the webcam captures five poses (straight, left, right, up, down), one click each, and saves a photo only when exactly one face is found.
 
 ## Results
 
